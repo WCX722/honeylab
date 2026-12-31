@@ -1,0 +1,25 @@
+.DS_Store
+__pycache__/
+*.log
+*.sqlite3*
+*.db*
+.env*
+Strix/
+HoneyDefense/records/
+HoneyDefense/galah/config/*
+!HoneyDefense/galah/config/capture.yaml
+!HoneyDefense/galah/config/local.yaml
+HoneyDefense/galah-mac
+HoneyDefense/vendor/
+LocalDemo/20*/
+Review/reports/
+Offline/private/
+
+HoneyDefense/galah-mac.pre-srbh
+
+# Local traffic, generated experiments, and upstream request captures
+/logs/
+/strix_runs/
+/HoneypotReview/第一轮/
+/HoneypotReview/第二轮/
+/HoneyDefense/galah/data/

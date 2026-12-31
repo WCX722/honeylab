@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoHoney | 杉云服务台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e151f;color:#e4ebf4;font:15px/1.6 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:24px 4%}header,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #283443;padding-bottom:18px}b{font-size:17px}h1{font-size:30px;margin:25px 0 0}h2{font-size:16px;margin:0 0 10px}p,small{color:#a3b3c7}button,select,input{border:1px solid #354659;border-radius:8px;background:#202d3e;color:inherit;padding:10px 14px;font:inherit;cursor:pointer}button:hover{border-color:#52d6bf}button:disabled{opacity:.45;cursor:default}input{width:95px}.go{background:#64e8c4;color:#062f2c;font-weight:bold}.cols{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;margin-top:18px}section{padding:20px;border:1px solid #28384b;background:#151f2d;border-radius:14px;margin-bottom:14px}.red{color:#ff9d85}.blue{color:#82baff}.mint{color:#69e6c7}.trace{border-top:1px solid #2b394b;padding:12px 0;display:grid;grid-template-columns:36% 1fr;gap:12px}.trace small{display:block;margin-top:4px}.bar span{margin-right:auto}.num{font:600 26px/1.5 ui-monospace,monospace}#err{color:#ffba82}#choices button{padding:6px 10px}aside p{margin:8px 0}#events{min-height:220px}#badge{font:16px monospace} @media(max-width:800px){.cols{display:block}section{padding:14px}.trace{grid-template-columns:1fr}}
+</style>
+<main><header><b>⬡　EVOHONEY　 <small>本地实验室 / 02</small></b><span class="mint" id="status">● 连接中</span></header>
+<h1>杉云服务台 · 双智能体实验</h1>
+<p>红方根据可选页面规划任务。蜜罐按会话动态调整内容，独立裁判在会话结束后评分。所有业务数据均为虚构。</p>
+<div class="bar"><select id="task"><option value="-1">自动分配任务</option><option value="0">正常 · 查询进度</option><option value="1">正常 · 留言求助</option><option value="2">测试 · 体验样例</option><option value="3">测试 · 对照进度</option></select>
+<button class="go" id="step">运行一轮</button><button id="run">连续运行</button><button id="hand">手动交互</button></div>
+<div id="err"></div>
+<div class="cols"><div><section><div class="bar"><span><b>交互记录</b></span><strong class="mint" id="badge"></strong></div><p id="goal"></p><div id="events"></div><div id="choices" class="bar"></div></section></div>
+<aside><section><h2 class="mint">裁判复盘</h2><div id="review"></div></section>
+<section><h2>固定测试集 · 更新前 → 更新后</h2><div id="metrics"></div><small>12 个正常 + 12 个测试会话。部分路径重叠。分数仅用于仿真对照。</small></section>
+<section><h2>独立记忆与版本</h2><p id="mem"></p><div class="bar"><select id="history"></select><input id="version" type="number" min="0" aria-label="版本号"><button id="show">查看</button></div><p><button id="restore">从该版本继续</button></p><small>切换后保留原有历史。V0 为初始状态。可输入任意已有版本号。</small></section></aside></div>
+<small>进程隔离 · 仅限本机 · 红方 UCB 风格策略 / 蓝方朴素贝叶斯 / 确定性裁判 · 无外部模型调用</small></main>
+<script>
+const $=id=>document.getElementById(id),goals=['工单、进度','留言、帮助','样例库、演示单','演示单、样例库、进度'];
+let s,auto=false,busy=false,path=[],manual=false;
+async function api(url,arg={}){let r=await fetch('/'+url,{method:'POST',headers:{'X-Lab':'LAB_KEY','Content-Type':'application/json'},body:JSON.stringify({head:s?.head,task:+$('task').value,...arg})});if(!r.ok)throw Error('请求未完成，请检查版本号，或刷新以同步其他窗口的操作。');return r.json()}
+function controls(){
+for(let id of ['hand','step','task','history','show','restore','version'])$(id).disabled=busy||auto||manual;
+$('run').disabled=manual||busy&&!auto;$('run').textContent=auto?'停止连续运行':'连续运行';
+$('restore').disabled ||= s?.v===s?.head;$('step').disabled ||= s?.v!==s?.head;$('hand').disabled ||= s?.v!==s?.head;$('run').disabled ||= s?.v!==s?.head;
+$('status').textContent=manual?'● 人工会话':auto?'● 连续运行中':busy?'● 计算中':'● 本地就绪 · V'+s?.head}
+async function guard(fn){if(busy)return;busy=true;$('err').textContent='';controls();try{await fn()}catch(e){auto=false;manual=false;path=[];$('err').textContent=e.message;if(s)render(s)}finally{busy=false;controls()}}
+function trace(t){$('events').innerHTML=t.map((x,i)=>'<div class="trace"><div><b class="red">R'+(i+1)+' · '+x.action+'</b><small>'+x.reason+'</small></div><div><b class="blue">蜜罐 · '+x.mode+' / '+(100*x.risk).toFixed(1)+'%</b><div>'+x.text+'</div><small>可选　'+x.offers.join(' · ')+'</small></div></div>').join('')}
+function render(a){s=a;let r=s.report,j=r?.judge;$('choices').replaceChildren();$('badge').textContent=r?'V'+r.parent+' → V'+s.v:'V0';
+$('goal').textContent=r?(r.manual?'人工':'红方')+'目标　'+j.goal.join('、'):'点击「运行一轮」开始，或选择「手动交互」体验蜜罐。';
+trace(r?.trace||[]);$('review').innerHTML=j?'<div class="num">'+j.score+'%</div>任务完成率 · '+(j.truth?'测试':'正常')+'会话<p>'+j.review+'</p>':'尚无会话';
+$('metrics').innerHTML=j?'<div class="num">'+j.f1+' → '+r.after.f1+'</div>F1 分数（百分制）<p>检出 '+j.tp+' → '+r.after.tp+'　误报 '+j.fp+' → '+r.after.fp+'</p>':'等待训练';
+$('mem').textContent='红方 '+s.red+' 条决策记录 · 蓝方 '+s.blue+' 个特征';
+$('history').innerHTML='<option value="0">V0 初始</option>'+s.recent.map(([v,p])=>'<option value="'+v+'">V'+v+' ← '+p+'</option>').join('');$('history').value=s.v;$('version').value=s.v}
+async function round(){render(await api('step'))}
+$('step').onclick=()=>guard(round);
+$('run').onclick=async()=>{if(auto){auto=false;controls();return}auto=true;for(let n=0;n<100&&auto;n++){await guard(round);await new Promise(r=>setTimeout(r,900))}auto=false;controls()};
+function view(v){guard(async()=>render(await api('state',{v})))}
+$('history').onchange=e=>view(+e.target.value);$('show').onclick=()=>view(+$('version').value);
+$('restore').onclick=()=>guard(async()=>render(await api('switch',{v:s.v})));
+function button(text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=()=>guard(fn);$('choices').append(b)}
+async function visit(a){path.push(a);let t=await api('visit',{path});trace(t);$('badge').textContent='手动 '+path.length+'/6';$('goal').textContent='目标　'+goals[+$('task').value];$('review').textContent='提交后评分，人工会话只训练蓝方。';$('metrics').textContent='等待提交';$('choices').replaceChildren();if(path.length<6)t[t.length-1].offers.forEach(k=>button(k,()=>visit(k)));
+button('提交评分',async()=>{let a=await api('save',{path});manual=false;render(a)});button('取消',async()=>{manual=false;render(s)})}
+$('hand').onclick=()=>guard(async()=>{manual=true;path=[];if($('task').value==='-1')$('task').value='0';await visit('首页')});
+guard(async()=>render(await api('state')))
+</script></html>

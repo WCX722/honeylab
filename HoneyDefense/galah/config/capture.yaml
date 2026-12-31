@@ -1,0 +1,7 @@
+rules:
+  - name: "capture local HTTP events"
+    enabled: true
+    http_request_regex: ".*"
+    response:
+      type: "static"
+      template: "templates/default.json"

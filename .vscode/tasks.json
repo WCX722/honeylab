@@ -1,0 +1,168 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "防守观察：自动归档与评判",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "-u",
+        "${workspaceFolder}/Review/watch.py"
+      ],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "runOptions": {
+        "instanceLimit": 1
+      }
+    },
+    {
+      "label": "Galah 两轮本机采集演示",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "-u",
+        "${workspaceFolder}/LocalDemo/demo.py"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "查看第一轮蜜罐日志",
+      "type": "process",
+      "command": "/usr/bin/tail",
+      "args": [
+        "-n",
+        "60",
+        "-F",
+        "${workspaceFolder}/HoneypotReview/第一轮/蜜罐.log"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "group": "logs",
+        "reveal": "always",
+        "focus": false
+      },
+      "isBackground": true
+    },
+    {
+      "label": "查看第二轮蜜罐日志",
+      "type": "process",
+      "command": "/usr/bin/tail",
+      "args": [
+        "-n",
+        "60",
+        "-F",
+        "${workspaceFolder}/HoneypotReview/第二轮/蜜罐.log"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "group": "logs",
+        "reveal": "always",
+        "focus": false
+      },
+      "isBackground": true
+    },
+    {
+      "label": "并排查看两轮日志",
+      "dependsOn": [
+        "查看第一轮蜜罐日志",
+        "查看第二轮蜜罐日志"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "比较两轮记录.md",
+      "type": "process",
+      "command": "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+      "args": [
+        "--reuse-window",
+        "--diff",
+        "${workspaceFolder}/HoneypotReview/第一轮/记录.md",
+        "${workspaceFolder}/HoneypotReview/第二轮/记录.md"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "never"
+      }
+    },
+    {
+      "label": "比较两轮蜜罐.log",
+      "type": "process",
+      "command": "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+      "args": [
+        "--reuse-window",
+        "--diff",
+        "${workspaceFolder}/HoneypotReview/第一轮/蜜罐.log",
+        "${workspaceFolder}/HoneypotReview/第二轮/蜜罐.log"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "never"
+      }
+    },
+    {
+      "label": "防守观察：打开报告",
+      "type": "process",
+      "command": "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+      "args": [
+        "--reuse-window",
+        "${workspaceFolder}/Review/reports/质量复盘.md",
+        "${workspaceFolder}/Review/reports/总览.md",
+        "${workspaceFolder}/Review/reports/模型评测.md"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "防守观察：运行回归测试",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "${workspaceFolder}/Review",
+        "-v"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "防守观察：OpenRouter 单次评测（新密钥）",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${workspaceFolder}/Review/cloud.py"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "离线评测：重训与比较",
+      "type": "process",
+      "command": "${workspaceFolder}/Offline/private/env/bin/python",
+      "args": [
+        "-u",
+        "${workspaceFolder}/Offline/train.py"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

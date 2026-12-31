@@ -1,0 +1,19 @@
+{
+  "terminal.integrated.scrollback": 20000,
+  "editor.wordWrap": "on",
+  "editor.minimap.enabled": false,
+  "diffEditor.renderSideBySide": true,
+  "diffEditor.useInlineViewWhenSpaceIsLimited": false,
+  "workbench.editor.enablePreview": false,
+  "workbench.startupEditor": "readme",
+  "search.exclude": {
+    "**/vendor/**": true,
+    "Strix/runs/**": true,
+    "Strix/bin/**": true,
+    "HoneyDefense/records/**": true,
+    "Offline/private/**": true
+  },
+  "files.exclude": {
+    "Offline/private": true
+  }
+}

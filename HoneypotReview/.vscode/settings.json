@@ -1,0 +1,11 @@
+{
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "terminal.integrated.scrollback": 20000,
+  "editor.wordWrap": "on",
+  "editor.minimap.enabled": false,
+  "diffEditor.renderSideBySide": true,
+  "diffEditor.useInlineViewWhenSpaceIsLimited": false,
+  "workbench.editor.enablePreview": false,
+  "workbench.startupEditor": "none"
+}

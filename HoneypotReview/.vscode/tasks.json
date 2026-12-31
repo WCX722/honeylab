@@ -1,0 +1,85 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "查看第一轮蜜罐日志",
+      "type": "process",
+      "command": "/usr/bin/tail",
+      "args": [
+        "-n",
+        "60",
+        "-F",
+        "${workspaceFolder}/第一轮/蜜罐.log"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "group": "logs",
+        "reveal": "always",
+        "focus": false
+      },
+      "isBackground": true
+    },
+    {
+      "label": "查看第二轮蜜罐日志",
+      "type": "process",
+      "command": "/usr/bin/tail",
+      "args": [
+        "-n",
+        "60",
+        "-F",
+        "${workspaceFolder}/第二轮/蜜罐.log"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "group": "logs",
+        "reveal": "always",
+        "focus": false
+      },
+      "isBackground": true
+    },
+    {
+      "label": "并排查看两轮日志",
+      "dependsOn": [
+        "查看第一轮蜜罐日志",
+        "查看第二轮蜜罐日志"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "比较两轮记录.md",
+      "type": "process",
+      "command": "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+      "args": [
+        "--reuse-window",
+        "--diff",
+        "${workspaceFolder}/第一轮/记录.md",
+        "${workspaceFolder}/第二轮/记录.md"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "never"
+      }
+    },
+    {
+      "label": "比较两轮蜜罐.log",
+      "type": "process",
+      "command": "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+      "args": [
+        "--reuse-window",
+        "--diff",
+        "${workspaceFolder}/第一轮/蜜罐.log",
+        "${workspaceFolder}/第二轮/蜜罐.log"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "never"
+      }
+    }
+  ]
+}
